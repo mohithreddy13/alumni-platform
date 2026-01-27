@@ -6,7 +6,7 @@ export interface IUser extends Document {
     name: string;
     email: string;
     password: string;
-    role: 'alumni' | 'admin' | 'student';
+    role: 'alumni' | 'admin' | 'student' | 'teacher';
     graduationYear?: number;
     department?: string;
     skills: string[];
@@ -16,6 +16,7 @@ export interface IUser extends Document {
     location?: string;
     bio?: string;
     linkedIn?: string;
+    github?: string;
     availableForMentorship: boolean;
     profileImage?: string;
     createdAt: Date;
@@ -26,7 +27,7 @@ const UserSchema = new Schema<IUser>({
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true },
     password: { type: String, required: true, select: false },
-    role: { type: String, enum: ['alumni', 'admin', 'student'], default: 'alumni' },
+    role: { type: String, enum: ['alumni', 'admin', 'student', 'teacher'], default: 'alumni' },
     graduationYear: { type: Number },
     department: { type: String },
     skills: [{ type: String }],
@@ -36,6 +37,7 @@ const UserSchema = new Schema<IUser>({
     location: { type: String },
     bio: { type: String },
     linkedIn: { type: String },
+    github: { type: String },
     availableForMentorship: { type: Boolean, default: false },
     profileImage: { type: String },
     createdAt: { type: Date, default: Date.now }

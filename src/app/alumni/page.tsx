@@ -150,9 +150,9 @@ export default function AlumniPage() {
                                     </div>
                                 </div>
                                 <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)' }}>
-                                    <button className="btn btn-outline" style={{ width: '100%', padding: '8px', fontSize: '13px' }}>
+                                    <Link href={`/alumni/${person._id}`} className="btn btn-outline" style={{ width: '100%', padding: '8px', fontSize: '13px', display: 'block', textAlign: 'center', textDecoration: 'none' }}>
                                         View Profile
-                                    </button>
+                                    </Link>
                                 </div>
                             </div>
                         ))}

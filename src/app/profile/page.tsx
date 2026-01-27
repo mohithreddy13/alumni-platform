@@ -1,8 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+    ArrowLeft,
+    LogOut,
+    GraduationCap,
+    BookOpen,
+    Calendar,
+    User,
+    Briefcase,
+    Target,
+    Handshake,
+    MapPin,
+    Loader2,
+    Check,
+    X,
+    ChevronDown,
+    Save
+} from 'lucide-react';
 
 interface UserProfile {
     _id: string;
@@ -21,8 +38,9 @@ interface UserProfile {
     availableForMentorship: boolean;
 }
 
-export default function ProfilePage() {
+function ProfileContent() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [user, setUser] = useState<UserProfile | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -65,8 +83,13 @@ export default function ProfilePage() {
             return;
         }
 
+        const tab = searchParams.get('tab');
+        if (tab) {
+            setActiveSection(tab);
+        }
+
         fetchProfile(JSON.parse(userData).id, token);
-    }, [router]);
+    }, [router, searchParams]);
 
     const fetchProfile = async (userId: string, token: string) => {
         try {
@@ -154,7 +177,7 @@ export default function ProfilePage() {
         return (
             <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--background)' }}>
                 <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '40px', marginBottom: '16px' }}>⏳</div>
+                    <Loader2 className="animate-spin text-primary" size={48} style={{ margin: '0 auto 16px' }} />
                     <p style={{ color: 'var(--text-secondary)' }}>Loading your profile...</p>
                 </div>
             </div>
@@ -165,36 +188,43 @@ export default function ProfilePage() {
         <div style={{ minHeight: '100vh', background: 'var(--background)' }}>
             {/* Header */}
             <header style={{
-                background: 'white',
+                background: 'rgba(255, 255, 255, 0.8)',
+                backdropFilter: 'blur(12px)',
                 borderBottom: '1px solid var(--border)',
                 padding: '16px 0',
                 position: 'sticky',
                 top: 0,
                 zIndex: 100
             }}>
-                <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Link href="/" style={{ fontSize: '24px', fontWeight: 800, color: 'var(--primary)', textDecoration: 'none' }}>
-                        Alumni<span style={{ color: 'var(--text-primary)' }}>Connect</span>
+                <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 24px', maxWidth: '1200px', margin: '0 auto' }}>
+                    <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+                        <div style={{ width: '32px', height: '32px', background: 'var(--primary)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold' }}>A</div>
+                        <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+                            Alumni<span style={{ color: 'var(--primary)' }}>Connect</span>
+                        </span>
                     </Link>
                     <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                        <Link href="/dashboard" className="btn btn-secondary">← Dashboard</Link>
-                        <button onClick={handleLogout} className="btn btn-outline" style={{ padding: '10px 20px' }}>
-                            Logout
+                        <Link href="/dashboard" className="btn btn-secondary" style={{ fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <ArrowLeft size={16} /> Dashboard
+                        </Link>
+                        <button onClick={handleLogout} className="btn btn-outline" style={{ padding: '8px 16px', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <LogOut size={16} /> Logout
                         </button>
                     </div>
                 </div>
             </header>
 
-            <main className="container" style={{ padding: '48px 24px', maxWidth: '1000px' }}>
+            <main className="container animate-fadeIn" style={{ padding: '40px 24px', maxWidth: '1000px', margin: '0 auto' }}>
                 {/* Profile Header */}
                 <div style={{
-                    background: 'linear-gradient(135deg, var(--primary) 0%, #8B5CF6 100%)',
+                    background: 'linear-gradient(135deg, var(--primary) 0%, #4F46E5 100%)',
                     borderRadius: '24px',
                     padding: '40px',
                     color: 'white',
                     marginBottom: '32px',
                     position: 'relative',
-                    overflow: 'hidden'
+                    overflow: 'hidden',
+                    boxShadow: 'var(--shadow-lg)'
                 }}>
                     <div style={{
                         position: 'absolute',
@@ -215,56 +245,69 @@ export default function ProfilePage() {
                         borderRadius: '50%'
                     }} />
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '24px', position: 'relative' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '32px', position: 'relative' }}>
                         <div style={{
-                            width: '100px',
-                            height: '100px',
-                            borderRadius: '50%',
+                            width: '120px',
+                            height: '120px',
+                            borderRadius: '32px',
                             background: 'rgba(255,255,255,0.2)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            fontSize: '40px',
+                            fontSize: '48px',
                             fontWeight: 700,
                             backdropFilter: 'blur(10px)',
-                            border: '3px solid rgba(255,255,255,0.3)'
+                            border: '1px solid rgba(255,255,255,0.3)',
+                            boxShadow: '0 8px 32px rgba(0,0,0,0.1)'
                         }}>
                             {user?.name?.[0]?.toUpperCase()}
                         </div>
                         <div>
-                            <h1 style={{ fontSize: '28px', fontWeight: 700, marginBottom: '4px' }}>{user?.name}</h1>
-                            <p style={{ opacity: 0.9, fontSize: '15px' }}>{user?.email}</p>
-                            <div style={{ display: 'flex', gap: '12px', marginTop: '12px', flexWrap: 'wrap' }}>
+                            <h1 style={{ fontSize: '32px', fontWeight: 800, marginBottom: '8px', letterSpacing: '-0.02em' }}>{user?.name}</h1>
+                            <p style={{ opacity: 0.9, fontSize: '16px', marginBottom: '16px' }}>{user?.email}</p>
+                            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                                 <span style={{
                                     background: 'rgba(255,255,255,0.2)',
                                     padding: '6px 14px',
-                                    borderRadius: '20px',
+                                    borderRadius: '12px',
                                     fontSize: '13px',
-                                    fontWeight: 500,
-                                    textTransform: 'capitalize'
+                                    fontWeight: 600,
+                                    textTransform: 'capitalize',
+                                    backdropFilter: 'blur(4px)',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '6px'
                                 }}>
-                                    🎓 {user?.role}
+                                    <GraduationCap size={14} /> {user?.role}
                                 </span>
                                 {user?.department && (
                                     <span style={{
                                         background: 'rgba(255,255,255,0.2)',
                                         padding: '6px 14px',
-                                        borderRadius: '20px',
+                                        borderRadius: '12px',
                                         fontSize: '13px',
-                                        fontWeight: 500
+                                        fontWeight: 600,
+                                        backdropFilter: 'blur(4px)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
                                     }}>
-                                        📚 {user?.department}
+                                        <BookOpen size={14} /> {user?.department}
                                     </span>
                                 )}
                                 {user?.graduationYear && (
                                     <span style={{
                                         background: 'rgba(255,255,255,0.2)',
                                         padding: '6px 14px',
-                                        borderRadius: '20px',
+                                        borderRadius: '12px',
                                         fontSize: '13px',
-                                        fontWeight: 500
+                                        fontWeight: 600,
+                                        backdropFilter: 'blur(4px)',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '6px'
                                     }}>
-                                        🗓️ Class of {user?.graduationYear}
+                                        <Calendar size={14} /> Class of {user?.graduationYear}
                                     </span>
                                 )}
                             </div>
@@ -274,19 +317,20 @@ export default function ProfilePage() {
 
                 {/* Success/Error Message */}
                 {message.text && (
-                    <div style={{
-                        background: message.type === 'success' ? 'rgba(34, 197, 94, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                        color: message.type === 'success' ? '#22C55E' : '#EF4444',
-                        padding: '16px 20px',
+                    <div className="animate-slideIn" style={{
+                        background: message.type === 'success' ? 'var(--success)' : 'var(--error)',
+                        color: 'white',
+                        padding: '16px 24px',
                         borderRadius: '12px',
-                        marginBottom: '24px',
+                        marginBottom: '32px',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '12px',
-                        fontSize: '14px',
-                        fontWeight: 500
+                        fontSize: '15px',
+                        fontWeight: 600,
+                        boxShadow: 'var(--shadow-md)'
                     }}>
-                        <span>{message.type === 'success' ? '✅' : '❌'}</span>
+                        {message.type === 'success' ? <Check size={20} /> : <X size={20} />}
                         {message.text}
                     </div>
                 )}
@@ -294,49 +338,54 @@ export default function ProfilePage() {
                 {/* Navigation Tabs */}
                 <div style={{
                     display: 'flex',
-                    gap: '8px',
+                    gap: '4px',
                     marginBottom: '32px',
                     background: 'white',
-                    padding: '8px',
+                    padding: '6px',
                     borderRadius: '16px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
+                    boxShadow: 'var(--shadow-sm)',
+                    border: '1px solid var(--border)'
                 }}>
                     {[
-                        { id: 'personal', label: '👤 Personal Info', icon: '👤' },
-                        { id: 'professional', label: '💼 Professional', icon: '💼' },
-                        { id: 'skills', label: '🎯 Skills & Interests', icon: '🎯' },
-                        { id: 'mentorship', label: '🤝 Mentorship', icon: '🤝' }
+                        { id: 'personal', label: 'Info & Bio', icon: <User size={18} /> },
+                        { id: 'professional', label: 'Professional', icon: <Briefcase size={18} /> },
+                        { id: 'skills', label: 'Skills', icon: <Target size={18} /> },
+                        { id: 'mentorship', label: 'Mentorship', icon: <Handshake size={18} /> }
                     ].map((tab) => (
                         <button
                             key={tab.id}
                             onClick={() => setActiveSection(tab.id)}
                             style={{
                                 flex: 1,
-                                padding: '14px 20px',
+                                padding: '12px 16px',
                                 border: 'none',
                                 borderRadius: '12px',
-                                background: activeSection === tab.id ? 'var(--primary)' : 'transparent',
-                                color: activeSection === tab.id ? 'white' : 'var(--text-secondary)',
-                                fontWeight: 600,
+                                background: activeSection === tab.id ? 'var(--surface-alt)' : 'transparent',
+                                color: activeSection === tab.id ? 'var(--primary)' : 'var(--text-secondary)',
+                                fontWeight: activeSection === tab.id ? 700 : 600,
                                 fontSize: '14px',
                                 cursor: 'pointer',
-                                transition: 'all 0.2s ease'
+                                transition: 'all 0.2s ease',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '8px'
                             }}
                         >
-                            {tab.label}
+                            {tab.icon} {tab.label}
                         </button>
                     ))}
                 </div>
 
                 {/* Form */}
                 <form onSubmit={handleSubmit}>
-                    <div className="card" style={{ padding: '32px' }}>
+                    <div className="card" style={{ padding: '40px' }}>
                         {activeSection === 'personal' && (
-                            <>
-                                <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    👤 Personal Information
+                            <div className="animate-fadeIn">
+                                <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-primary)' }}>
+                                    <User className="text-primary" /> Personal Information
                                 </h2>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                                <div className="grid-2" style={{ gap: '24px' }}>
                                     <div className="form-group">
                                         <label className="form-label">Full Name *</label>
                                         <input
@@ -361,14 +410,18 @@ export default function ProfilePage() {
                                     </div>
                                     <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                                         <label className="form-label">Department</label>
-                                        <select
-                                            className="form-input"
-                                            value={formData.department}
-                                            onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                                        >
-                                            <option value="">Select Department</option>
-                                            {departments.map(d => <option key={d} value={d}>{d}</option>)}
-                                        </select>
+                                        <div style={{ position: 'relative' }}>
+                                            <select
+                                                className="form-input"
+                                                value={formData.department}
+                                                onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                                style={{ appearance: 'none', background: 'white' }}
+                                            >
+                                                <option value="">Select Department</option>
+                                                {departments.map(d => <option key={d} value={d}>{d}</option>)}
+                                            </select>
+                                            <ChevronDown size={16} style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: 'var(--text-tertiary)' }} />
+                                        </div>
                                     </div>
                                     <div className="form-group" style={{ gridColumn: '1 / -1' }}>
                                         <label className="form-label">Location</label>
@@ -380,16 +433,27 @@ export default function ProfilePage() {
                                             placeholder="e.g., San Francisco, CA"
                                         />
                                     </div>
+                                    <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                                        <label className="form-label">Bio</label>
+                                        <textarea
+                                            className="form-input"
+                                            rows={4}
+                                            value={formData.bio}
+                                            onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                                            placeholder="Tell us about yourself, your journey, and what you're passionate about..."
+                                            style={{ resize: 'none' }}
+                                        />
+                                    </div>
                                 </div>
-                            </>
+                            </div>
                         )}
 
                         {activeSection === 'professional' && (
-                            <>
-                                <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    💼 Professional Details
+                            <div className="animate-fadeIn">
+                                <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-primary)' }}>
+                                    <Briefcase className="text-primary" /> Professional Details
                                 </h2>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                                <div className="grid-2" style={{ gap: '24px' }}>
                                     <div className="form-group">
                                         <label className="form-label">Current Position</label>
                                         <input
@@ -420,29 +484,18 @@ export default function ProfilePage() {
                                             placeholder="https://linkedin.com/in/yourprofile"
                                         />
                                     </div>
-                                    <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-                                        <label className="form-label">Bio</label>
-                                        <textarea
-                                            className="form-input"
-                                            rows={4}
-                                            value={formData.bio}
-                                            onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                                            placeholder="Tell us about yourself, your journey, and what you're passionate about..."
-                                            style={{ resize: 'none' }}
-                                        />
-                                    </div>
                                 </div>
-                            </>
+                            </div>
                         )}
 
                         {activeSection === 'skills' && (
-                            <>
-                                <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    🎯 Skills & Interests
+                            <div className="animate-fadeIn">
+                                <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-primary)' }}>
+                                    <Target className="text-primary" /> Skills & Interests
                                 </h2>
                                 <div className="form-group">
                                     <label className="form-label">Skills</label>
-                                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                                    <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
                                         Enter your skills separated by commas (e.g., Python, Machine Learning, React)
                                     </p>
                                     <textarea
@@ -454,18 +507,18 @@ export default function ProfilePage() {
                                         style={{ resize: 'none' }}
                                     />
                                     {formData.skills && (
-                                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
+                                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '16px' }}>
                                             {formData.skills.split(',').map((skill, i) => skill.trim() && (
-                                                <span key={i} className="badge badge-primary" style={{ padding: '6px 12px' }}>
+                                                <span key={i} className="badge badge-primary" style={{ padding: '8px 16px', fontSize: '13px' }}>
                                                     {skill.trim()}
                                                 </span>
                                             ))}
                                         </div>
                                     )}
                                 </div>
-                                <div className="form-group" style={{ marginTop: '24px' }}>
+                                <div className="form-group" style={{ marginTop: '32px' }}>
                                     <label className="form-label">Interests</label>
-                                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+                                    <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
                                         Enter your interests separated by commas (e.g., AI, Startups, Web Development)
                                     </p>
                                     <textarea
@@ -477,37 +530,38 @@ export default function ProfilePage() {
                                         style={{ resize: 'none' }}
                                     />
                                     {formData.interests && (
-                                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '12px' }}>
+                                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '16px' }}>
                                             {formData.interests.split(',').map((interest, i) => interest.trim() && (
-                                                <span key={i} className="badge badge-success" style={{ padding: '6px 12px' }}>
+                                                <span key={i} className="badge badge-secondary" style={{ padding: '8px 16px', fontSize: '13px' }}>
                                                     {interest.trim()}
                                                 </span>
                                             ))}
                                         </div>
                                     )}
                                 </div>
-                            </>
+                            </div>
                         )}
 
                         {activeSection === 'mentorship' && (
-                            <>
-                                <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                    🤝 Mentorship Settings
+                            <div className="animate-fadeIn">
+                                <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '32px', display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-primary)' }}>
+                                    <Handshake className="text-primary" /> Mentorship Settings
                                 </h2>
                                 <div style={{
-                                    background: formData.availableForMentorship ? 'rgba(34, 197, 94, 0.1)' : 'var(--background)',
-                                    borderRadius: '16px',
-                                    padding: '24px',
-                                    border: formData.availableForMentorship ? '2px solid rgba(34, 197, 94, 0.3)' : '1px solid var(--border)'
+                                    background: formData.availableForMentorship ? 'rgba(34, 197, 94, 0.05)' : 'var(--surface-alt)',
+                                    borderRadius: '20px',
+                                    padding: '32px',
+                                    border: formData.availableForMentorship ? '2px solid var(--success)' : '1px solid var(--border)',
+                                    transition: 'all 0.3s ease'
                                 }}>
-                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '20px' }}>
                                         <div
                                             onClick={() => setFormData({ ...formData, availableForMentorship: !formData.availableForMentorship })}
                                             style={{
-                                                width: '56px',
-                                                height: '32px',
-                                                borderRadius: '16px',
-                                                background: formData.availableForMentorship ? '#22C55E' : '#E2E8F0',
+                                                width: '64px',
+                                                height: '36px',
+                                                borderRadius: '20px',
+                                                background: formData.availableForMentorship ? 'var(--success)' : 'var(--text-tertiary)',
                                                 position: 'relative',
                                                 cursor: 'pointer',
                                                 transition: 'background 0.2s ease',
@@ -515,22 +569,22 @@ export default function ProfilePage() {
                                             }}
                                         >
                                             <div style={{
-                                                width: '24px',
-                                                height: '24px',
+                                                width: '28px',
+                                                height: '28px',
                                                 borderRadius: '50%',
                                                 background: 'white',
                                                 position: 'absolute',
                                                 top: '4px',
-                                                left: formData.availableForMentorship ? '28px' : '4px',
-                                                transition: 'left 0.2s ease',
+                                                left: formData.availableForMentorship ? '32px' : '4px',
+                                                transition: 'all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1)',
                                                 boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                                             }} />
                                         </div>
                                         <div>
-                                            <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '4px' }}>
+                                            <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '8px', color: 'var(--text-primary)' }}>
                                                 Available for Mentorship
                                             </h3>
-                                            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                                            <p style={{ fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                                                 {formData.availableForMentorship
                                                     ? "You're visible to students looking for mentors. They can send you mentorship requests based on skill matching."
                                                     : "Enable this to help students and juniors in their career journey. Your profile will appear in mentor recommendations."
@@ -541,23 +595,23 @@ export default function ProfilePage() {
                                 </div>
 
                                 {formData.availableForMentorship && (
-                                    <div style={{ marginTop: '24px', padding: '20px', background: 'var(--background)', borderRadius: '12px' }}>
-                                        <h4 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-secondary)' }}>
+                                    <div style={{ marginTop: '24px', padding: '24px', background: 'var(--surface-alt)', borderRadius: '16px' }}>
+                                        <h4 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '16px', color: 'var(--text-primary)' }}>
                                             💡 Tips for better mentorship matching:
                                         </h4>
-                                        <ul style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.8, paddingLeft: '20px' }}>
-                                            <li>Add detailed skills to help match with relevant students</li>
-                                            <li>Write a compelling bio about your career journey</li>
-                                            <li>Keep your current position and company updated</li>
+                                        <ul style={{ fontSize: '15px', color: 'var(--text-secondary)', lineHeight: 1.8, paddingLeft: '24px' }}>
+                                            <li style={{ marginBottom: '8px' }}>Add detailed skills to help match with relevant students</li>
+                                            <li style={{ marginBottom: '8px' }}>Write a compelling bio about your career journey</li>
+                                            <li style={{ marginBottom: '8px' }}>Keep your current position and company updated</li>
                                             <li>Add interests to connect with like-minded individuals</li>
                                         </ul>
                                     </div>
                                 )}
-                            </>
+                            </div>
                         )}
 
                         {/* Save Button */}
-                        <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'flex-end' }}>
+                        <div style={{ marginTop: '40px', display: 'flex', gap: '16px', justifyContent: 'flex-end', paddingTop: '24px', borderTop: '1px solid var(--border)' }}>
                             <Link href="/dashboard" className="btn btn-secondary" style={{ padding: '14px 28px' }}>
                                 Cancel
                             </Link>
@@ -565,30 +619,27 @@ export default function ProfilePage() {
                                 type="submit"
                                 className="btn btn-primary"
                                 disabled={saving}
-                                style={{ padding: '14px 36px', minWidth: '160px' }}
+                                style={{ padding: '14px 40px', minWidth: '180px' }}
                             >
                                 {saving ? (
                                     <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <span style={{
-                                            width: '16px',
-                                            height: '16px',
-                                            border: '2px solid rgba(255,255,255,0.3)',
-                                            borderTopColor: 'white',
-                                            borderRadius: '50%',
-                                            animation: 'spin 1s linear infinite'
-                                        }} />
+                                        <Loader2 size={18} className="animate-spin" />
                                         Saving...
                                     </span>
-                                ) : 'Save Changes'}
+                                ) : (
+                                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Save size={18} /> Save Changes
+                                    </span>
+                                )}
                             </button>
                         </div>
                     </div>
                 </form>
 
                 {/* Profile Completion Status */}
-                <div className="card" style={{ marginTop: '24px', padding: '24px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>📊 Profile Completion</h3>
-                    <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                <div className="card" style={{ marginTop: '24px', padding: '32px' }}>
+                    <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '20px', color: 'var(--text-primary)' }}>📊 Profile Completion</h3>
+                    <div style={{ display: 'flex', gap: '12px', marginBottom: '16px' }}>
                         {[
                             { filled: !!formData.name, label: 'Name' },
                             { filled: !!formData.department, label: 'Department' },
@@ -600,25 +651,45 @@ export default function ProfilePage() {
                                 key={i}
                                 style={{
                                     flex: 1,
-                                    height: '8px',
-                                    borderRadius: '4px',
-                                    background: item.filled ? 'var(--primary)' : 'var(--border)'
+                                    height: '10px',
+                                    borderRadius: '5px',
+                                    background: item.filled ? 'var(--primary)' : 'var(--surface-alt)',
+                                    transition: 'all 0.3s ease'
                                 }}
                                 title={item.label}
                             />
                         ))}
                     </div>
-                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-                        Complete your profile to get better mentor matches and visibility
+                    <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
+                        Complete your profile to get better mentor matches and visibility.
                     </p>
                 </div>
             </main>
 
             <style jsx global>{`
-        @keyframes spin {
-          to { transform: rotate(360deg); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
         }
       `}</style>
         </div>
+    );
+}
+
+export default function ProfilePage() {
+    return (
+        <Suspense fallback={
+            <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--background)' }}>
+                <div style={{ textAlign: 'center' }}>
+                    <Loader2 className="animate-spin text-primary" size={48} style={{ margin: '0 auto 16px' }} />
+                    <p style={{ color: 'var(--text-secondary)' }}>Loading profile...</p>
+                </div>
+            </div>
+        }>
+            <ProfileContent />
+        </Suspense>
     );
 }

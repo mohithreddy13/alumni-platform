@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import Logo from '@/components/Logo';
 
 function RegisterForm() {
     const router = useRouter();
@@ -23,7 +24,10 @@ function RegisterForm() {
         interests: '',
         currentPosition: '',
         company: '',
-        bio: ''
+        bio: '',
+        linkedIn: '',
+        github: '',
+        subject: ''
     });
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
@@ -65,9 +69,11 @@ function RegisterForm() {
                     department: formData.department,
                     skills: formData.skills.split(',').map(s => s.trim()).filter(Boolean),
                     interests: formData.interests.split(',').map(s => s.trim()).filter(Boolean),
-                    currentPosition: formData.currentPosition,
+                    currentPosition: formData.role === 'teacher' ? formData.subject : formData.currentPosition,
                     company: formData.company,
-                    bio: formData.bio
+                    bio: formData.bio,
+                    linkedIn: formData.linkedIn,
+                    github: formData.role === 'student' ? formData.github : undefined
                 })
             });
 
@@ -106,8 +112,8 @@ function RegisterForm() {
                 boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.1)'
             }}>
                 <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-                    <Link href="/" style={{ fontSize: '28px', fontWeight: 800, color: 'var(--primary)', textDecoration: 'none' }}>
-                        Alumni<span style={{ color: 'var(--text-primary)' }}>Connect</span>
+                    <Link href="/" style={{ textDecoration: 'none', display: 'inline-block' }}>
+                        <Logo />
                     </Link>
                     <h1 style={{ fontSize: '24px', fontWeight: 700, marginTop: '24px', marginBottom: '8px' }}>
                         Create Your Account
@@ -151,24 +157,32 @@ function RegisterForm() {
                         <>
                             <div className="form-group">
                                 <label className="form-label">I am a...</label>
-                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                                    {['alumni', 'student'].map((role) => (
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                                    {[
+                                        { value: 'alumni', label: '🎓 Alumni', desc: 'Graduate' },
+                                        { value: 'student', label: '📚 Student', desc: 'Current' },
+                                        { value: 'teacher', label: '👨‍🏫 Teacher', desc: 'Faculty' }
+                                    ].map((role) => (
                                         <button
-                                            key={role}
+                                            key={role.value}
                                             type="button"
-                                            onClick={() => setFormData({ ...formData, role })}
+                                            onClick={() => setFormData({ ...formData, role: role.value })}
                                             style={{
-                                                padding: '16px',
+                                                padding: '16px 12px',
                                                 borderRadius: '12px',
-                                                border: formData.role === role ? '2px solid var(--primary)' : '1px solid var(--border)',
-                                                background: formData.role === role ? 'rgba(79, 70, 229, 0.05)' : 'white',
+                                                border: formData.role === role.value ? '2px solid var(--primary)' : '1px solid var(--border)',
+                                                background: formData.role === role.value ? 'rgba(79, 70, 229, 0.05)' : 'white',
                                                 cursor: 'pointer',
                                                 fontWeight: 600,
-                                                color: formData.role === role ? 'var(--primary)' : 'var(--text-primary)',
-                                                textTransform: 'capitalize'
+                                                color: formData.role === role.value ? 'var(--primary)' : 'var(--text-primary)',
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                alignItems: 'center',
+                                                gap: '4px'
                                             }}
                                         >
-                                            {role === 'alumni' ? '🎓 Alumni' : '📚 Student'}
+                                            <span style={{ fontSize: '15px' }}>{role.label}</span>
+                                            <span style={{ fontSize: '11px', color: 'var(--text-tertiary)', fontWeight: 400 }}>{role.desc}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -179,7 +193,7 @@ function RegisterForm() {
                                 <input
                                     type="text"
                                     className="form-input"
-                                    placeholder="John Doe"
+                                    placeholder="Enter your full name"
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                     required
@@ -191,7 +205,7 @@ function RegisterForm() {
                                 <input
                                     type="email"
                                     className="form-input"
-                                    placeholder="you@example.com"
+                                    placeholder="Enter your email"
                                     value={formData.email}
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                     required
@@ -225,7 +239,7 @@ function RegisterForm() {
 
                             <button
                                 type="button"
-                                onClick={() => setStep(2)}
+                                onClick={() => setStep(formData.role === 'teacher' ? 3 : 2)}
                                 className="btn btn-primary"
                                 style={{ width: '100%', marginTop: '8px', padding: '14px' }}
                             >
@@ -334,17 +348,84 @@ function RegisterForm() {
                                 </>
                             )}
 
-                            <div className="form-group">
-                                <label className="form-label">Bio</label>
-                                <textarea
-                                    className="form-input"
-                                    rows={4}
-                                    placeholder="Tell us about yourself..."
-                                    value={formData.bio}
-                                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                                    style={{ resize: 'none' }}
-                                />
-                            </div>
+                            {formData.role === 'teacher' && (
+                                <div className="form-group">
+                                    <label className="form-label">Subject / Area of Expertise</label>
+                                    <input
+                                        type="text"
+                                        className="form-input"
+                                        placeholder="e.g., Data Structures, Machine Learning, Database Systems"
+                                        value={formData.subject}
+                                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                                    />
+                                    <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '6px' }}>
+                                        Enter the subjects you teach or your area of expertise
+                                    </p>
+                                </div>
+                            )}
+
+                            {formData.role === 'teacher' && (
+                                <div className="form-group">
+                                    <label className="form-label">Department</label>
+                                    <select
+                                        className="form-input"
+                                        value={formData.department}
+                                        onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                                        required
+                                    >
+                                        <option value="">Select Department</option>
+                                        {departments.map((dept) => (
+                                            <option key={dept} value={dept}>{dept}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
+                            {formData.role !== 'teacher' && (
+                                <div className="form-group">
+                                    <label className="form-label">Bio</label>
+                                    <textarea
+                                        className="form-input"
+                                        rows={4}
+                                        placeholder="Tell us about yourself..."
+                                        value={formData.bio}
+                                        onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                                        style={{ resize: 'none' }}
+                                    />
+                                </div>
+                            )}
+
+                            {formData.role !== 'teacher' && (
+                                <div className="form-group">
+                                    <label className="form-label">LinkedIn Profile URL</label>
+                                    <input
+                                        type="url"
+                                        className="form-input"
+                                        placeholder="https://linkedin.com/in/yourprofile"
+                                        value={formData.linkedIn}
+                                        onChange={(e) => setFormData({ ...formData, linkedIn: e.target.value })}
+                                    />
+                                    <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '6px' }}>
+                                        Add your LinkedIn profile so others can connect with you
+                                    </p>
+                                </div>
+                            )}
+
+                            {formData.role === 'student' && (
+                                <div className="form-group">
+                                    <label className="form-label">GitHub Profile URL</label>
+                                    <input
+                                        type="url"
+                                        className="form-input"
+                                        placeholder="https://github.com/yourusername"
+                                        value={formData.github}
+                                        onChange={(e) => setFormData({ ...formData, github: e.target.value })}
+                                    />
+                                    <p style={{ fontSize: '12px', color: 'var(--text-tertiary)', marginTop: '6px' }}>
+                                        Share your projects and code with potential mentors
+                                    </p>
+                                </div>
+                            )}
 
                             <div style={{ display: 'flex', gap: '12px' }}>
                                 <button

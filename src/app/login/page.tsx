@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Logo from '@/components/Logo';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
@@ -53,26 +54,28 @@ export default function LoginPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 100%)',
-            padding: '20px'
+            background: 'var(--background)',
+            padding: '24px'
         }}>
-            <div style={{
-                background: 'white',
-                borderRadius: '24px',
-                padding: '48px',
+            <div className="card animate-fadeIn" style={{
                 width: '100%',
                 maxWidth: '440px',
-                boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.1)'
+                padding: '48px',
+                border: '1px solid var(--border)'
             }}>
                 <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-                    <Link href="/" style={{ fontSize: '28px', fontWeight: 800, color: 'var(--primary)', textDecoration: 'none' }}>
-                        Alumni<span style={{ color: 'var(--text-primary)' }}>Connect</span>
+                    <Link href="/" style={{
+                        display: 'inline-flex',
+                        textDecoration: 'none',
+                        justifyContent: 'center'
+                    }}>
+                        <Logo />
                     </Link>
-                    <h1 style={{ fontSize: '24px', fontWeight: 700, marginTop: '24px', marginBottom: '8px' }}>
+                    <h1 style={{ fontSize: '24px', fontWeight: 700, marginTop: '24px', marginBottom: '8px', color: 'var(--text-primary)' }}>
                         Welcome Back
                     </h1>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-                        Sign in to access your alumni account
+                        Sign in to access your alumni network
                     </p>
                 </div>
 
@@ -95,7 +98,7 @@ export default function LoginPage() {
                         <input
                             type="email"
                             className="form-input"
-                            placeholder="you@example.com"
+                            placeholder="Enter your email"
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             required
@@ -118,9 +121,21 @@ export default function LoginPage() {
                         type="submit"
                         className="btn btn-primary"
                         disabled={loading}
-                        style={{ width: '100%', marginTop: '8px', padding: '14px' }}
+                        style={{ width: '100%', padding: '14px', fontSize: '16px' }}
                     >
-                        {loading ? 'Signing in...' : 'Sign In'}
+                        {loading ? (
+                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                <span style={{
+                                    width: '18px',
+                                    height: '18px',
+                                    border: '2px solid rgba(255,255,255,0.3)',
+                                    borderTopColor: 'white',
+                                    borderRadius: '50%',
+                                    animation: 'spin 1s linear infinite'
+                                }} />
+                                Signing in...
+                            </span>
+                        ) : 'Sign In'}
                     </button>
                 </form>
 
@@ -133,12 +148,21 @@ export default function LoginPage() {
                     </p>
                 </div>
 
-                <div style={{ marginTop: '24px', paddingTop: '24px', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
-                    <Link href="/" style={{ color: 'var(--text-secondary)', fontSize: '14px', textDecoration: 'none' }}>
+                <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
+                    <Link href="/" style={{ color: 'var(--text-secondary)', fontSize: '14px', textDecoration: 'none', transition: 'color 0.2s', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        onMouseOver={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
+                        onMouseOut={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
+                    >
                         ← Back to Home
                     </Link>
                 </div>
             </div>
+
+            <style jsx global>{`
+                @keyframes spin {
+                    to { transform: rotate(360deg); }
+                }
+            `}</style>
         </div>
     );
 }
